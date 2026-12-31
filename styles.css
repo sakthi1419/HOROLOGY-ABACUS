@@ -436,12 +436,20 @@ body {
 .hud-target {
   font-size: 1.45rem;
   color: var(--text-ivory);
+  padding: 2px 14px;
+  background: rgba(18, 12, 7, 0.72);
+  border: 1px solid rgba(214, 168, 72, 0.55);
+  border-radius: 4px;
+  box-shadow: inset 0 1px 6px rgba(0, 0, 0, 0.65);
 }
 
 .hud-target strong,
 .hud-stats strong {
   color: var(--gold-bright);
   font-family: "Cinzel", serif;
+  font-size: 1.55rem;
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 10px rgba(247, 223, 153, 0.3);
 }
 
 .hud-stats {
@@ -480,23 +488,47 @@ body {
 .abacus-frame {
   position: relative;
   display: flex;
-  gap: 44px;
-  padding: 28px 54px;
-  background: linear-gradient(180deg, #2a1c0f, #181009);
-  border: 10px solid var(--brass-mid);
-  border-image: linear-gradient(145deg, #f0ce78, #8c621d, #d9ae52, #6e4b16) 1;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78), inset 0 0 36px rgba(0, 0, 0, 0.8);
+  gap: 48px;
+  padding: 32px 62px 26px;
+  border-radius: 8px;
+  /* Dark wooden grain texture */
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 210, 140, 0.025) 0px,
+      rgba(255, 210, 140, 0.025) 2px,
+      transparent 2px,
+      transparent 10px
+    ),
+    linear-gradient(180deg, #332011 0%, #22150b 50%, #170e07 100%);
+  /* Outer bronze frame */
+  border: 12px solid #8f6327;
+  border-image: linear-gradient(145deg, #f3d27d, #7f541a, #c99742, #5a3910) 1;
+  box-shadow:
+    0 28px 68px rgba(0, 0, 0, 0.82),
+    0 0 0 2px rgba(242, 206, 118, 0.35),
+    inset 0 0 42px rgba(0, 0, 0, 0.85);
 }
 
+/* Heavy metallic divider rail */
 .abacus-frame::before {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 126px;
-  height: 14px;
-  background: linear-gradient(180deg, #f0d07a, #8a601b);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.7);
+  left: -4px;
+  right: -4px;
+  top: 130px;
+  height: 16px;
+  background: linear-gradient(
+    180deg,
+    #fff0bc 0%,
+    #d4a243 22%,
+    #7f5618 58%,
+    #b5842e 82%,
+    #4f330a 100%
+  );
+  border-top: 1px solid rgba(255, 244, 198, 0.7);
+  border-bottom: 1px solid rgba(36, 22, 6, 0.9);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.78);
   z-index: 2;
 }
 
@@ -505,17 +537,26 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 68px;
+  width: 82px;
 }
 
+/* Metallic vertical rail */
 .rod-column::before {
   content: "";
   position: absolute;
-  top: 0;
-  bottom: 28px;
-  width: 8px;
-  background: linear-gradient(90deg, #5d4012, #e0bd68, #5d4012);
-  border-radius: 4px;
+  top: -6px;
+  bottom: 42px;
+  width: 10px;
+  background: linear-gradient(
+    90deg,
+    #422b0a 0%,
+    #9f7328 24%,
+    #fff0b5 48%,
+    #b5832c 76%,
+    #3d2708 100%
+  );
+  border-radius: 5px;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.65);
   z-index: 0;
 }
 
@@ -529,7 +570,7 @@ body {
 
 .earth-zone {
   height: 224px;
-  margin-top: 26px;
+  margin-top: 30px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -538,34 +579,53 @@ body {
 }
 
 .bead {
-  width: 60px;
+  width: 64px;
   height: 36px;
   border-radius: 50% / 44%;
-  border: 1px solid #fae39d;
-  background: radial-gradient(circle at 35% 30%, #fff0b8, #d2a142 55%, #754e13 100%);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
+  border: 1px solid #fce7a8;
+  background:
+    radial-gradient(circle at 32% 28%, #fff7d6 0%, #e7bb5a 38%, #a6721f 74%, #5e3c0b 100%);
+  box-shadow:
+    0 5px 12px rgba(0, 0, 0, 0.72),
+    inset 0 2px 3px rgba(255, 250, 224, 0.7),
+    inset 0 -3px 6px rgba(68, 42, 8, 0.65);
   cursor: pointer;
-  transition: transform 0.18s ease, filter 0.15s ease;
+  transition: transform 0.18s ease, filter 0.15s ease, box-shadow 0.18s ease;
 }
 
 .bead:hover {
-  filter: brightness(1.12);
+  filter: brightness(1.14);
 }
 
 .bead.active-heaven {
   transform: translateY(52px);
+  box-shadow:
+    0 0 14px rgba(247, 223, 153, 0.42),
+    0 5px 12px rgba(0, 0, 0, 0.72),
+    inset 0 2px 3px rgba(255, 250, 224, 0.8);
 }
 
 .bead.active-earth {
   transform: translateY(-44px);
+  box-shadow:
+    0 0 14px rgba(247, 223, 153, 0.42),
+    0 5px 12px rgba(0, 0, 0, 0.72),
+    inset 0 2px 3px rgba(255, 250, 224, 0.8);
 }
 
 .rod-label {
-  margin-top: 10px;
+  margin-top: 12px;
+  padding: 4px 8px;
   font-family: "Cinzel", serif;
-  font-size: 0.78rem;
-  color: var(--brass-light);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--gold-bright);
   letter-spacing: 0.08em;
+  background: rgba(20, 13, 7, 0.85);
+  border: 1px solid rgba(196, 152, 68, 0.45);
+  border-radius: 3px;
+  white-space: nowrap;
 }
 
 .game-controls {

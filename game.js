@@ -6,7 +6,7 @@
     { id: 3, name: "IV. Chronometer", rods: 4, maxTarget: 9999, description: "Four brass rods · 0–9,999" }
   ];
 
-  const PLACE_LABELS = ["1s", "10s", "100s", "1000s"];
+  const PLACE_LABELS = ["ONES (1)", "TENS (10)", "HUNDREDS (100)", "THOUSANDS"];
 
   let selectedLevel = LEVELS[0];
   let rodStates = [];
