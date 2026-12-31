@@ -1,9 +1,9 @@
 (() => {
   const LEVELS = [
-    { id: 0, name: "I. Apprentice", rods: 2, maxTarget: 59, description: "Two brass rods · 0–59" },
-    { id: 1, name: "II. Timekeeper", rods: 3, maxTarget: 399, description: "Three brass rods · 0–399" },
-    { id: 2, name: "III. Horologist", rods: 4, maxTarget: 1999, description: "Four brass rods · 0–1,999" },
-    { id: 3, name: "IV. Chronometer", rods: 4, maxTarget: 9999, description: "Four brass rods · 0–9,999" }
+    { id: 0, name: "I. Apprentice", rods: 2, maxTarget: 59, timeLimit: 60, description: "Two brass rods · 0–59 · 60s" },
+    { id: 1, name: "II. Timekeeper", rods: 3, maxTarget: 399, timeLimit: 90, description: "Three brass rods · 0–399 · 90s" },
+    { id: 2, name: "III. Horologist", rods: 4, maxTarget: 1999, timeLimit: 120, description: "Four brass rods · 0–1,999 · 120s" },
+    { id: 3, name: "IV. Chronometer", rods: 4, maxTarget: 9999, timeLimit: 150, description: "Four brass rods · 0–9,999 · 150s" }
   ];
 
   const PLACE_LABELS = ["ONES (1)", "TENS (10)", "HUNDREDS (100)", "THOUSANDS"];
@@ -11,6 +11,10 @@
   let selectedLevel = LEVELS[0];
   let rodStates = [];
   let targetValue = 0;
+  let timeRemaining = 60;
+  let timerInterval = null;
+  let isPaused = false;
+  let isGameOver = false;
 
   const mainMenu = document.getElementById("main-menu");
   const gameScreen = document.getElementById("game-screen");
@@ -20,14 +24,55 @@
   const btnBackMenu = document.getElementById("btn-back-menu");
   const btnResetBeads = document.getElementById("btn-reset-beads");
   const btnNextChallenge = document.getElementById("btn-next-challenge");
+  const btnPause = document.getElementById("btn-pause");
+  const btnResume = document.getElementById("btn-resume");
+  const btnPauseMenu = document.getElementById("btn-pause-menu");
+  const btnRetry = document.getElementById("btn-retry");
+  const btnGameoverMenu = document.getElementById("btn-gameover-menu");
 
   const selectedLevelLabel = document.getElementById("selected-level-label");
   const hudLevelName = document.getElementById("hud-level-name");
   const targetValueEl = document.getElementById("target-value");
   const currentValueEl = document.getElementById("current-value");
+  const timerDisplay = document.getElementById("timer-display");
+  const hudTimerWrap = timerDisplay.closest(".hud-timer");
+  const gameoverTarget = document.getElementById("gameover-target");
   const abacusFrame = document.getElementById("abacus-frame");
   const statusMessage = document.getElementById("status-message");
   const levelGrid = document.getElementById("level-grid");
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  function updateTimerUI() {
+    timerDisplay.textContent = formatTime(timeRemaining);
+    hudTimerWrap.classList.toggle("low", timeRemaining <= 10);
+  }
+
+  function stopTimer() {
+    if (timerInterval !== null) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+
+  function startTimer() {
+    stopTimer();
+    timerInterval = setInterval(() => {
+      if (isPaused || isGameOver) return;
+      timeRemaining = Math.max(0, timeRemaining - 1);
+      updateTimerUI();
+      if (timeRemaining === 0) {
+        stopTimer();
+        isGameOver = true;
+        gameoverTarget.textContent = targetValue.toLocaleString();
+        openModal("gameover-modal");
+      }
+    }, 1000);
+  }
 
   function openModal(id) {
     document.getElementById(id).classList.add("open");
@@ -64,9 +109,15 @@
   }
 
   function newChallenge() {
+    isPaused = false;
+    isGameOver = false;
+    closeModal("pause-modal");
+    closeModal("gameover-modal");
     const min = selectedLevel.id === 0 ? 1 : Math.pow(10, selectedLevel.rods - 2);
     targetValue = Math.floor(Math.random() * (selectedLevel.maxTarget - min + 1)) + min;
     rodStates = Array.from({ length: selectedLevel.rods }, () => ({ heaven: false, earth: 0 }));
+    timeRemaining = selectedLevel.timeLimit;
+    updateTimerUI();
     hudLevelName.textContent = selectedLevel.name;
     targetValueEl.textContent = targetValue.toLocaleString();
     statusMessage.textContent = "Slide the golden beads to match the target number.";
@@ -74,6 +125,7 @@
     btnNextChallenge.classList.add("hidden");
     renderAbacus();
     updateTotal();
+    startTimer();
   }
 
   const HEAVEN_TRAVEL = 52;
@@ -235,6 +287,7 @@
     currentValueEl.textContent = total.toLocaleString();
 
     if (total === targetValue) {
+      stopTimer();
       statusMessage.textContent = "✦ Exact alignment achieved! Masterful horology.";
       statusMessage.classList.add("success");
       btnNextChallenge.classList.remove("hidden");
@@ -261,6 +314,43 @@
   });
 
   btnBackMenu.addEventListener("click", () => {
+    stopTimer();
+    isPaused = false;
+    closeModal("pause-modal");
+    closeModal("gameover-modal");
+    showScreen(mainMenu);
+  });
+
+  btnPause.addEventListener("click", () => {
+    if (isGameOver) return;
+    isPaused = true;
+    stopTimer();
+    openModal("pause-modal");
+  });
+
+  btnResume.addEventListener("click", () => {
+    isPaused = false;
+    closeModal("pause-modal");
+    if (timeRemaining > 0 && !isGameOver) {
+      startTimer();
+    }
+  });
+
+  btnPauseMenu.addEventListener("click", () => {
+    stopTimer();
+    isPaused = false;
+    closeModal("pause-modal");
+    showScreen(mainMenu);
+  });
+
+  btnRetry.addEventListener("click", () => {
+    newChallenge();
+  });
+
+  btnGameoverMenu.addEventListener("click", () => {
+    stopTimer();
+    isGameOver = false;
+    closeModal("gameover-modal");
     showScreen(mainMenu);
   });
 

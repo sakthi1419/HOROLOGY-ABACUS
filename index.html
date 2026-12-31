@@ -145,7 +145,9 @@
         <span class="hud-target">Target: <strong id="target-value">0</strong></span>
       </div>
       <div class="hud-stats">
+        <span class="hud-timer" aria-live="polite">Time: <strong id="timer-display">01:00</strong></span>
         <span>Current: <strong id="current-value">0</strong></span>
+        <button id="btn-pause" class="hud-btn" type="button">Pause</button>
         <button id="btn-reset-beads" class="hud-btn" type="button">Reset</button>
       </div>
     </header>
@@ -198,6 +200,34 @@
       <div id="level-grid" class="level-grid"></div>
       <div class="modal-actions">
         <button class="brass-btn compact" data-close="levels-modal" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE MODAL -->
+  <div id="pause-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div class="modal-panel">
+      <h2 id="pause-title" class="modal-title">Paused</h2>
+      <div class="modal-divider"></div>
+      <p class="modal-text">The clockwork is paused. Resume when you are ready to continue.</p>
+      <div class="modal-actions gap">
+        <button id="btn-resume" class="brass-btn compact primary" type="button">Resume</button>
+        <button id="btn-pause-menu" class="brass-btn compact" type="button">Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER MODAL -->
+  <div id="gameover-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+    <div class="modal-panel">
+      <h2 id="gameover-title" class="modal-title">Time Expired</h2>
+      <div class="modal-divider"></div>
+      <p class="modal-text">
+        The chronometer reached zero before the beads matched <strong id="gameover-target">0</strong>.
+      </p>
+      <div class="modal-actions gap">
+        <button id="btn-retry" class="brass-btn compact primary" type="button">Try Again</button>
+        <button id="btn-gameover-menu" class="brass-btn compact" type="button">Main Menu</button>
       </div>
     </div>
   </div>
