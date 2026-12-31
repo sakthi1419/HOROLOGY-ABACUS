@@ -879,6 +879,63 @@ body {
   color: var(--brass-light);
 }
 
+/* Level 5 Mechanical Obstacles */
+.mechanical-hazards {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.mechanical-hazards.active {
+  opacity: 1;
+}
+
+.hazard-gear {
+  position: absolute;
+  color: rgba(235, 186, 78, 0.34);
+  filter: drop-shadow(0 0 12px rgba(0, 0, 0, 0.65));
+}
+
+.hg-left {
+  width: 240px;
+  height: 240px;
+  left: -40px;
+  top: 46%;
+  animation: hazardSweepLeft 11s ease-in-out infinite alternate, spinSlow 14s linear infinite;
+}
+
+.hg-right {
+  width: 220px;
+  height: 220px;
+  right: -36px;
+  top: 34%;
+  animation: hazardSweepRight 9s ease-in-out infinite alternate, spinSlow 12s linear infinite reverse;
+}
+
+@keyframes hazardSweepLeft {
+  from { transform: translateY(-48px); }
+  to { transform: translateY(58px); }
+}
+
+@keyframes hazardSweepRight {
+  from { transform: translateY(52px); }
+  to { transform: translateY(-54px); }
+}
+
+.abacus-frame.mainspring-slip {
+  animation: slipShake 0.36s ease;
+}
+
+@keyframes slipShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-3px); }
+}
+
 .level-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

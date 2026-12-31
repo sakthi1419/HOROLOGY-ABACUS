@@ -3,7 +3,8 @@
     { id: 0, name: "I. Apprentice", rods: 2, maxTarget: 29, timeLimit: 90, description: "Guided beginner · 2 rods · 90s" },
     { id: 1, name: "II. Timekeeper", rods: 3, maxTarget: 999, timeLimit: 75, description: "Multi-column challenge · 3 rods · 75s" },
     { id: 2, name: "III. Horologist", rods: 4, maxTarget: 9999, timeLimit: 90, description: "Advanced calculations · 4 rods · 90s" },
-    { id: 3, name: "IV. Chronometer", rods: 4, maxTarget: 9999, timeLimit: 75, description: "Rising-water challenge · 4 rods · 75s" }
+    { id: 3, name: "IV. Chronometer", rods: 4, maxTarget: 9999, timeLimit: 75, description: "Rising-water challenge · 4 rods · 75s" },
+    { id: 4, name: "V. Grand Master", rods: 4, maxTarget: 9999, timeLimit: 70, description: "Final trial · Gears & mainspring · 70s" }
   ];
 
   const LEVEL1_PUZZLES = [
@@ -50,6 +51,18 @@
 
   let level4Index = 0;
 
+  const LEVEL5_PUZZLES = [
+    { target: 3948, tip: "Final Trial: Watch for rotating gears & slipping mainsprings! Lock in 3,948." },
+    { target: 5769, tip: "Final Trial: If a mainspring slips a bead, quickly re-align it to reach 5,769." },
+    { target: 6984, tip: "Final Trial: Keep all 4 rods balanced against the clockwork hazards for 6,984." },
+    { target: 7859, tip: "Final Trial: Precision under pressure — balance every rod to 7,859." },
+    { target: 8697, tip: "Final Trial: Stay sharp and re-align any slipped bead to match 8,697." },
+    { target: 9768, tip: "Grand Master Finale: Conquer the gears and mainspring to seal 9,768!" }
+  ];
+
+  let level5Index = 0;
+  let hazardInterval = null;
+
   const PLACE_LABELS = ["ONES (1)", "TENS (10)", "HUNDREDS (100)", "THOUSANDS"];
 
   let selectedLevel = LEVELS[0];
@@ -82,6 +95,7 @@
   const hudTimerWrap = timerDisplay.closest(".hud-timer");
   const gameoverTarget = document.getElementById("gameover-target");
   const risingWater = document.getElementById("rising-water");
+  const mechanicalHazards = document.getElementById("mechanical-hazards");
   const beginnerTip = document.getElementById("beginner-tip");
   const abacusFrame = document.getElementById("abacus-frame");
   const statusMessage = document.getElementById("status-message");
@@ -122,6 +136,50 @@
       clearInterval(timerInterval);
       timerInterval = null;
     }
+    stopMainspringHazard();
+  }
+
+  function stopMainspringHazard() {
+    if (hazardInterval !== null) {
+      clearInterval(hazardInterval);
+      hazardInterval = null;
+    }
+  }
+
+  function startMainspringHazard() {
+    stopMainspringHazard();
+    const isLevel5 = selectedLevel.id === 4;
+    if (mechanicalHazards) {
+      mechanicalHazards.classList.toggle("active", isLevel5);
+    }
+    if (!isLevel5) return;
+
+    hazardInterval = setInterval(() => {
+      if (isPaused || isGameOver) return;
+      // Pick a rod that currently has an active bead to slip
+      const activeRods = [];
+      for (let i = 0; i < rodStates.length; i++) {
+        if (rodStates[i].earth > 0 || rodStates[i].heaven) activeRods.push(i);
+      }
+      if (activeRods.length === 0) return;
+
+      const rodIdx = activeRods[Math.floor(Math.random() * activeRods.length)];
+      if (rodStates[rodIdx].earth > 0) {
+        rodStates[rodIdx].earth -= 1;
+      } else {
+        rodStates[rodIdx].heaven = false;
+      }
+
+      abacusFrame.classList.remove("mainspring-slip");
+      void abacusFrame.offsetWidth;
+      abacusFrame.classList.add("mainspring-slip");
+
+      renderAbacus();
+      updateTotal();
+
+      const colName = (PLACE_LABELS[rodIdx] || `10^${rodIdx}`).split(" ")[0];
+      statusMessage.textContent = `⚠ Mainspring slip on ${colName}! Re-align to win.`;
+    }, 14000);
   }
 
   function startTimer() {
@@ -211,6 +269,14 @@
         beginnerTip.textContent = puzzle.tip;
         beginnerTip.classList.remove("hidden");
       }
+    } else if (selectedLevel.id === 4) {
+      const puzzle = LEVEL5_PUZZLES[level5Index % LEVEL5_PUZZLES.length];
+      targetValue = puzzle.target;
+      level5Index++;
+      if (beginnerTip) {
+        beginnerTip.textContent = puzzle.tip;
+        beginnerTip.classList.remove("hidden");
+      }
     } else {
       const min = Math.pow(10, selectedLevel.rods - 2);
       targetValue = Math.floor(Math.random() * (selectedLevel.maxTarget - min + 1)) + min;
@@ -230,6 +296,7 @@
     renderAbacus();
     updateTotal();
     startTimer();
+    startMainspringHazard();
   }
 
   const HEAVEN_TRAVEL = 52;
