@@ -99,6 +99,7 @@
   const btnPause = document.getElementById("btn-pause");
   const btnSound = document.getElementById("btn-sound");
   const btnResume = document.getElementById("btn-resume");
+  const btnPauseRestart = document.getElementById("btn-pause-restart");
   const btnPauseMenu = document.getElementById("btn-pause-menu");
   const btnRetry = document.getElementById("btn-retry");
   const btnGameoverMenu = document.getElementById("btn-gameover-menu");
@@ -641,6 +642,7 @@
     if (isGameOver) return;
     playClick();
     isPaused = true;
+    document.body.classList.add("game-paused");
     stopTimer();
     openModal("pause-modal");
   });
@@ -648,6 +650,7 @@
   btnResume.addEventListener("click", () => {
     playClick();
     isPaused = false;
+    document.body.classList.remove("game-paused");
     closeModal("pause-modal");
     if (timeRemaining > 0 && !isGameOver) {
       startTimer();
@@ -655,9 +658,18 @@
     }
   });
 
+  if (btnPauseRestart) {
+    btnPauseRestart.addEventListener("click", () => {
+      playClick();
+      document.body.classList.remove("game-paused");
+      newChallenge();
+    });
+  }
+
   btnPauseMenu.addEventListener("click", () => {
     stopTimer();
     isPaused = false;
+    document.body.classList.remove("game-paused");
     closeModal("pause-modal");
     showScreen(mainMenu);
   });

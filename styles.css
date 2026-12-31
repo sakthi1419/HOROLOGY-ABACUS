@@ -595,6 +595,18 @@ body {
   text-shadow: 0 0 10px rgba(255, 110, 82, 0.55);
 }
 
+/* Freeze moving hazards and waves when paused */
+body.game-paused .hazard-gear,
+body.game-paused .water-wave,
+body.game-paused .gear,
+body.game-paused .dial-ring,
+body.game-paused .clock-hands .hand,
+body.game-paused .light-beam,
+body.game-paused .lantern-glow,
+body.game-paused .dust-motes span {
+  animation-play-state: paused !important;
+}
+
 .modal-text {
   text-align: center;
   font-size: 1.2rem;
