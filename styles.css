@@ -1102,6 +1102,18 @@ body.game-paused .dust-motes span {
   box-shadow: 0 0 18px rgba(247, 223, 153, 0.25);
 }
 
+.level-card-badge {
+  font-family: "Cinzel", serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: #b7f5b7;
+}
+
+.level-card-best {
+  font-size: 0.92rem;
+  color: var(--brass-light);
+}
+
 .level-card-title {
   font-family: "Cinzel", serif;
   font-size: 1.05rem;

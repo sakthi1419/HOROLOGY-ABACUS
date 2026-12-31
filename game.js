@@ -77,9 +77,60 @@
 
   const PLACE_LABELS = ["ONES (1)", "TENS (10)", "HUNDREDS (100)", "THOUSANDS"];
 
+  const STORAGE_KEY = "horology_abacus_progress_v1";
+
   let selectedLevel = LEVELS[0];
   let unlockedMaxLevel = 0;
+  let completedLevels = new Set();
+  let bestScores = {};
   let rodStates = [];
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (!data || typeof data !== "object") return;
+
+      if (Number.isInteger(data.unlockedMaxLevel)) {
+        unlockedMaxLevel = Math.max(0, Math.min(LEVELS.length - 1, data.unlockedMaxLevel));
+      }
+      if (Array.isArray(data.completedLevels)) {
+        completedLevels = new Set(
+          data.completedLevels.filter((id) => Number.isInteger(id) && id >= 0 && id < LEVELS.length)
+        );
+      }
+      if (data.bestScores && typeof data.bestScores === "object") {
+        const clean = {};
+        Object.keys(data.bestScores).forEach((k) => {
+          const val = Number(data.bestScores[k]);
+          if (Number.isFinite(val) && val >= 0) clean[k] = Math.floor(val);
+        });
+        bestScores = clean;
+      }
+    } catch {
+      unlockedMaxLevel = 0;
+      completedLevels = new Set();
+      bestScores = {};
+    }
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          unlockedMaxLevel,
+          completedLevels: Array.from(completedLevels),
+          bestScores
+        })
+      );
+    } catch {
+      // Ignore storage quota or privacy-mode errors safely
+    }
+  }
+
+  loadProgress();
   let targetValue = 0;
   let timeRemaining = 60;
   let timerInterval = null;
@@ -320,9 +371,15 @@
       const card = document.createElement("button");
       card.type = "button";
       card.className = "level-card" + (level.id === selectedLevel.id ? " selected" : "");
+      const isCompleted = completedLevels.has(level.id);
+      const best = bestScores[level.id];
+      const badgeHtml = isCompleted ? `<span class="level-card-badge">✓ Completed</span>` : "";
+      const bestHtml = best ? `<span class="level-card-best">Best: ${best.toLocaleString()} pts</span>` : "";
       card.innerHTML = `
         <span class="level-card-title">${level.name}</span>
         <span class="level-card-meta">${level.description}</span>
+        ${badgeHtml}
+        ${bestHtml}
       `;
       card.addEventListener("click", () => {
         selectedLevel = level;
@@ -609,9 +666,15 @@
       btnNextChallenge.classList.remove("hidden");
 
       const isFinalLevel = selectedLevel.id === LEVELS.length - 1;
+      completedLevels.add(selectedLevel.id);
+      if (!bestScores[selectedLevel.id] || score > bestScores[selectedLevel.id]) {
+        bestScores[selectedLevel.id] = score;
+      }
       if (!isFinalLevel && selectedLevel.id + 1 > unlockedMaxLevel) {
         unlockedMaxLevel = selectedLevel.id + 1;
       }
+      saveProgress();
+      renderLevelCards();
 
       if (victoryLevel) {
         victoryLevel.textContent = `Level ${selectedLevel.id + 1} (${selectedLevel.name})`;
