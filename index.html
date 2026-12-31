@@ -13,9 +13,22 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Decorative Clockwork Backdrop -->
+  <!-- Decorative Antique Pocket-Watch Factory Backdrop -->
   <div class="backdrop" aria-hidden="true">
-    <div class="vignette"></div>
+    <div class="factory-grid"></div>
+    <div class="light-beam beam-left"></div>
+    <div class="light-beam beam-right"></div>
+    <div class="lantern-glow glow-center"></div>
+    <div class="lantern-glow glow-bottom"></div>
+
+    <!-- Subtle Dial Ring Decoration -->
+    <svg class="dial-ring" viewBox="0 0 600 600">
+      <circle cx="300" cy="300" r="270" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 9" />
+      <circle cx="300" cy="300" r="248" fill="none" stroke="currentColor" stroke-width="0.9" />
+      <circle cx="300" cy="300" r="205" fill="none" stroke="currentColor" stroke-width="0.7" stroke-dasharray="14 10" />
+    </svg>
+
+    <!-- Interlocking Golden Gears -->
     <svg class="gear gear-lg gear-left" viewBox="0 0 200 200">
       <g fill="none" stroke="currentColor" stroke-width="4">
         <circle cx="100" cy="100" r="68" stroke-dasharray="14 12" stroke-width="14" />
@@ -31,6 +44,17 @@
         <line x1="83" y1="117" x2="60" y2="140" />
       </g>
     </svg>
+    <svg class="gear gear-sm gear-left-sub" viewBox="0 0 200 200">
+      <g fill="none" stroke="currentColor" stroke-width="5">
+        <circle cx="100" cy="100" r="66" stroke-dasharray="12 10" stroke-width="14" />
+        <circle cx="100" cy="100" r="50" />
+        <circle cx="100" cy="100" r="18" />
+        <line x1="100" y1="50" x2="100" y2="82" />
+        <line x1="100" y1="118" x2="100" y2="150" />
+        <line x1="50" y1="100" x2="82" y2="100" />
+        <line x1="118" y1="100" x2="150" y2="100" />
+      </g>
+    </svg>
     <svg class="gear gear-md gear-right" viewBox="0 0 200 200">
       <g fill="none" stroke="currentColor" stroke-width="5">
         <circle cx="100" cy="100" r="72" stroke-dasharray="12 10" stroke-width="16" />
@@ -42,6 +66,28 @@
         <line x1="118" y1="100" x2="158" y2="100" />
       </g>
     </svg>
+    <svg class="gear gear-sm gear-right-sub" viewBox="0 0 200 200">
+      <g fill="none" stroke="currentColor" stroke-width="5">
+        <circle cx="100" cy="100" r="64" stroke-dasharray="11 9" stroke-width="14" />
+        <circle cx="100" cy="100" r="48" />
+        <circle cx="100" cy="100" r="16" />
+        <line x1="100" y1="52" x2="100" y2="84" />
+        <line x1="100" y1="116" x2="100" y2="148" />
+        <line x1="52" y1="100" x2="84" y2="100" />
+        <line x1="116" y1="100" x2="148" y2="100" />
+      </g>
+    </svg>
+
+    <!-- Vertical Brass Pipe/Rivet Trim -->
+    <div class="factory-rail rail-left"></div>
+    <div class="factory-rail rail-right"></div>
+
+    <!-- Subtle Golden Dust Motes -->
+    <div class="dust-motes">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="vignette"></div>
   </div>
 
   <!-- MAIN MENU SCREEN -->
