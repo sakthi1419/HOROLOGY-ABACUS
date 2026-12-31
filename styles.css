@@ -407,6 +407,66 @@ body {
   padding: 26px 40px;
 }
 
+#game-screen .game-hud,
+#game-screen .abacus-board-wrap,
+#game-screen .game-controls {
+  position: relative;
+  z-index: 2;
+}
+
+/* Rising Water Effect */
+.rising-water {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0%;
+  pointer-events: none;
+  z-index: 1;
+  transition: height 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: visible;
+}
+
+.water-body {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(56, 148, 214, 0.48) 0%,
+    rgba(24, 92, 156, 0.62) 48%,
+    rgba(10, 46, 92, 0.78) 100%
+  );
+  box-shadow: inset 0 4px 18px rgba(135, 214, 255, 0.35);
+}
+
+.water-wave {
+  position: absolute;
+  left: 0;
+  top: -22px;
+  width: 200%;
+  height: 26px;
+  background-repeat: repeat-x;
+  background-size: 50% 100%;
+}
+
+.wave-back {
+  opacity: 0.45;
+  background-image: radial-gradient(ellipse 60% 100% at 50% 100%, rgba(92, 184, 240, 0.75) 60%, transparent 62%);
+  animation: waveScroll 9s linear infinite reverse;
+}
+
+.wave-front {
+  top: -16px;
+  opacity: 0.68;
+  background-image: radial-gradient(ellipse 55% 100% at 50% 100%, rgba(56, 148, 214, 0.85) 62%, transparent 64%);
+  animation: waveScroll 6s linear infinite;
+}
+
+@keyframes waveScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
 .game-hud {
   display: flex;
   align-items: center;

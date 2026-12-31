@@ -37,9 +37,26 @@
   const timerDisplay = document.getElementById("timer-display");
   const hudTimerWrap = timerDisplay.closest(".hud-timer");
   const gameoverTarget = document.getElementById("gameover-target");
+  const risingWater = document.getElementById("rising-water");
   const abacusFrame = document.getElementById("abacus-frame");
   const statusMessage = document.getElementById("status-message");
   const levelGrid = document.getElementById("level-grid");
+
+  function updateWaterLevel() {
+    if (!risingWater) return;
+    const elapsed = Math.max(0, selectedLevel.timeLimit - timeRemaining);
+    const totalSteps = Math.max(1, Math.floor(selectedLevel.timeLimit / 10));
+    const currentStep = Math.floor(elapsed / 10);
+    const maxWaterHeight = 42;
+    const pct = Math.min(maxWaterHeight, (currentStep / totalSteps) * maxWaterHeight);
+    risingWater.style.height = `${pct}%`;
+  }
+
+  function resetWaterLevel() {
+    if (risingWater) {
+      risingWater.style.height = "0%";
+    }
+  }
 
   function formatTime(sec) {
     const m = Math.floor(sec / 60);
@@ -65,6 +82,7 @@
       if (isPaused || isGameOver) return;
       timeRemaining = Math.max(0, timeRemaining - 1);
       updateTimerUI();
+      updateWaterLevel();
       if (timeRemaining === 0) {
         stopTimer();
         isGameOver = true;
@@ -118,6 +136,7 @@
     rodStates = Array.from({ length: selectedLevel.rods }, () => ({ heaven: false, earth: 0 }));
     timeRemaining = selectedLevel.timeLimit;
     updateTimerUI();
+    resetWaterLevel();
     hudLevelName.textContent = selectedLevel.name;
     targetValueEl.textContent = targetValue.toLocaleString();
     statusMessage.textContent = "Slide the golden beads to match the target number.";
