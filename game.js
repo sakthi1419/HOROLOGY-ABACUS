@@ -4,7 +4,8 @@
     { id: 1, name: "II. Timekeeper", rods: 3, maxTarget: 999, timeLimit: 75, description: "Multi-column challenge · 3 rods · 75s" },
     { id: 2, name: "III. Horologist", rods: 4, maxTarget: 9999, timeLimit: 90, description: "Advanced calculations · 4 rods · 90s" },
     { id: 3, name: "IV. Chronometer", rods: 4, maxTarget: 9999, timeLimit: 75, description: "Rising-water challenge · 4 rods · 75s" },
-    { id: 4, name: "V. Grand Master", rods: 4, maxTarget: 9999, timeLimit: 70, description: "Final trial · Gears & mainspring · 70s" }
+    { id: 4, name: "V. Grand Master", rods: 4, maxTarget: 9999, timeLimit: 70, description: "Gears & mainspring · 4 rods · 70s" },
+    { id: 5, name: "VI. Sovereign", rods: 4, maxTarget: 9999, timeLimit: 65, description: "Final trial · Water, gears & slips · 65s" }
   ];
 
   const LEVEL1_PUZZLES = [
@@ -63,6 +64,17 @@
   let level5Index = 0;
   let hazardInterval = null;
 
+  const LEVEL6_PUZZLES = [
+    { target: 4897, tip: "Ultimate Trial: Rising water AND moving hazards! Balance all 4 rods to 4,897." },
+    { target: 6978, tip: "Ultimate Trial: Beat the tide and mainspring slips to lock in 6,978." },
+    { target: 7869, tip: "Ultimate Trial: Set lower beads early and re-align any slips for 7,869." },
+    { target: 8954, tip: "Ultimate Trial: All 4 columns must match 8,954 before the clock runs out." },
+    { target: 9678, tip: "Ultimate Trial: Precision under the rising tide — assemble 9,678." },
+    { target: 9895, tip: "Sovereign Finale: Conquer water, gears, and mainsprings to seal 9,895!" }
+  ];
+
+  let level6Index = 0;
+
   const PLACE_LABELS = ["ONES (1)", "TENS (10)", "HUNDREDS (100)", "THOUSANDS"];
 
   let selectedLevel = LEVELS[0];
@@ -103,19 +115,19 @@
 
   function updateWaterLevel() {
     if (!risingWater) return;
-    const isLevel4 = selectedLevel.id === 3;
-    risingWater.classList.toggle("level-4-water", isLevel4);
+    const isHighWater = selectedLevel.id === 3 || selectedLevel.id === 5;
+    risingWater.classList.toggle("level-4-water", isHighWater);
     const elapsed = Math.max(0, selectedLevel.timeLimit - timeRemaining);
     const totalSteps = Math.max(1, Math.floor(selectedLevel.timeLimit / 10));
     const currentStep = Math.floor(elapsed / 10);
-    const maxWaterHeight = isLevel4 ? 54 : 42;
+    const maxWaterHeight = isHighWater ? 54 : 42;
     const pct = Math.min(maxWaterHeight, (currentStep / totalSteps) * maxWaterHeight);
     risingWater.style.height = `${pct}%`;
   }
 
   function resetWaterLevel() {
     if (risingWater) {
-      risingWater.classList.toggle("level-4-water", selectedLevel.id === 3);
+      risingWater.classList.toggle("level-4-water", selectedLevel.id === 3 || selectedLevel.id === 5);
       risingWater.style.height = "0%";
     }
   }
@@ -148,11 +160,13 @@
 
   function startMainspringHazard() {
     stopMainspringHazard();
-    const isLevel5 = selectedLevel.id === 4;
+    const hasHazards = selectedLevel.id === 4 || selectedLevel.id === 5;
     if (mechanicalHazards) {
-      mechanicalHazards.classList.toggle("active", isLevel5);
+      mechanicalHazards.classList.toggle("active", hasHazards);
     }
-    if (!isLevel5) return;
+    if (!hasHazards) return;
+
+    const slipPeriod = selectedLevel.id === 5 ? 12000 : 14000;
 
     hazardInterval = setInterval(() => {
       if (isPaused || isGameOver) return;
@@ -179,7 +193,7 @@
 
       const colName = (PLACE_LABELS[rodIdx] || `10^${rodIdx}`).split(" ")[0];
       statusMessage.textContent = `⚠ Mainspring slip on ${colName}! Re-align to win.`;
-    }, 14000);
+    }, slipPeriod);
   }
 
   function startTimer() {
@@ -273,6 +287,14 @@
       const puzzle = LEVEL5_PUZZLES[level5Index % LEVEL5_PUZZLES.length];
       targetValue = puzzle.target;
       level5Index++;
+      if (beginnerTip) {
+        beginnerTip.textContent = puzzle.tip;
+        beginnerTip.classList.remove("hidden");
+      }
+    } else if (selectedLevel.id === 5) {
+      const puzzle = LEVEL6_PUZZLES[level6Index % LEVEL6_PUZZLES.length];
+      targetValue = puzzle.target;
+      level6Index++;
       if (beginnerTip) {
         beginnerTip.textContent = puzzle.tip;
         beginnerTip.classList.remove("hidden");
@@ -475,7 +497,9 @@
               ? "✦ Masterful precision! All 4 columns aligned, Horologist."
               : selectedLevel.id === 4
                 ? "✦ Grand Master Victory! You conquered the gears and mainspring!"
-                : "✦ Exact alignment achieved! Masterful horology.";
+                : selectedLevel.id === 5
+                  ? "✦ Sovereign Victory! You mastered water, gears, and mainsprings!"
+                  : "✦ Exact alignment achieved! Masterful horology.";
       statusMessage.classList.add("success");
       btnNextChallenge.classList.remove("hidden");
     } else {
