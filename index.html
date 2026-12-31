@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horology Abacus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Decorative Clockwork Backdrop -->
+  <div class="backdrop" aria-hidden="true">
+    <div class="vignette"></div>
+    <svg class="gear gear-lg gear-left" viewBox="0 0 200 200">
+      <g fill="none" stroke="currentColor" stroke-width="4">
+        <circle cx="100" cy="100" r="68" stroke-dasharray="14 12" stroke-width="14" />
+        <circle cx="100" cy="100" r="56" />
+        <circle cx="100" cy="100" r="24" />
+        <line x1="100" y1="44" x2="100" y2="76" />
+        <line x1="100" y1="124" x2="100" y2="156" />
+        <line x1="44" y1="100" x2="76" y2="100" />
+        <line x1="124" y1="100" x2="156" y2="100" />
+        <line x1="60" y1="60" x2="83" y2="83" />
+        <line x1="117" y1="117" x2="140" y2="140" />
+        <line x1="140" y1="60" x2="117" y2="83" />
+        <line x1="83" y1="117" x2="60" y2="140" />
+      </g>
+    </svg>
+    <svg class="gear gear-md gear-right" viewBox="0 0 200 200">
+      <g fill="none" stroke="currentColor" stroke-width="5">
+        <circle cx="100" cy="100" r="72" stroke-dasharray="12 10" stroke-width="16" />
+        <circle cx="100" cy="100" r="58" />
+        <circle cx="100" cy="100" r="18" />
+        <line x1="100" y1="42" x2="100" y2="82" />
+        <line x1="100" y1="118" x2="100" y2="158" />
+        <line x1="42" y1="100" x2="82" y2="100" />
+        <line x1="118" y1="100" x2="158" y2="100" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- MAIN MENU SCREEN -->
+  <main id="main-menu" class="screen active" aria-label="Main Menu">
+    <div class="menu-frame">
+      <div class="corner-ornament tl"></div>
+      <div class="corner-ornament tr"></div>
+      <div class="corner-ornament bl"></div>
+      <div class="corner-ornament br"></div>
+
+      <div class="emblem" aria-hidden="true">
+        <span class="emblem-line"></span>
+        <span class="emblem-diamond">✦</span>
+        <span class="roman-numerals">XII · III · VI · IX</span>
+        <span class="emblem-diamond">✦</span>
+        <span class="emblem-line"></span>
+      </div>
+
+      <h1 class="game-title">
+        <span class="title-top">HOROLOGY</span>
+        <span class="title-bottom">ABACUS</span>
+      </h1>
+
+      <p class="subtitle">Master the Brass Rods of Time &amp; Number</p>
+
+      <nav class="menu-actions" aria-label="Menu Controls">
+        <button id="btn-start" class="brass-btn primary" type="button">
+          <span class="btn-icon">▶</span>
+          <span>Start Game</span>
+        </button>
+
+        <button id="btn-levels" class="brass-btn" type="button">
+          <span class="btn-icon">◈</span>
+          <span>Level Selection</span>
+        </button>
+
+        <button id="btn-instructions" class="brass-btn" type="button">
+          <span class="btn-icon">?</span>
+          <span>Instructions</span>
+        </button>
+      </nav>
+
+      <div class="menu-footer">
+        <span>Selected Level: <strong id="selected-level-label">I. Apprentice</strong></span>
+      </div>
+    </div>
+  </main>
+
+  <!-- GAMEPLAY SCREEN -->
+  <section id="game-screen" class="screen" aria-label="Game Area">
+    <header class="game-hud">
+      <button id="btn-back-menu" class="hud-btn" type="button">← Main Menu</button>
+      <div class="hud-center">
+        <span id="hud-level-name" class="hud-level">I. Apprentice</span>
+        <span class="hud-target">Target: <strong id="target-value">0</strong></span>
+      </div>
+      <div class="hud-stats">
+        <span>Current: <strong id="current-value">0</strong></span>
+        <button id="btn-reset-beads" class="hud-btn" type="button">Reset</button>
+      </div>
+    </header>
+
+    <div class="abacus-board-wrap">
+      <div id="abacus-frame" class="abacus-frame" role="group" aria-label="Horology Abacus"></div>
+    </div>
+
+    <div class="game-controls">
+      <span id="status-message" class="status-message">Slide the golden beads to match the target number.</span>
+      <button id="btn-next-challenge" class="brass-btn compact hidden" type="button">Next Challenge →</button>
+    </div>
+  </section>
+
+  <!-- INSTRUCTIONS MODAL -->
+  <div id="instructions-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="instructions-title">
+    <div class="modal-panel">
+      <button class="modal-close" data-close="instructions-modal" aria-label="Close Instructions" type="button">✕</button>
+      <h2 id="instructions-title" class="modal-title">Instructions</h2>
+      <div class="modal-divider"></div>
+      <ul class="instructions-list">
+        <li>
+          <strong>Goal:</strong> Adjust the beads on the brass rods so the total value matches the <em>Target</em> displayed at the top.
+        </li>
+        <li>
+          <strong>Upper Bead (Heaven):</strong> Located above the divider bar. Clicking it toggles a value of <strong>5</strong> in its column.
+        </li>
+        <li>
+          <strong>Lower Beads (Earth):</strong> Located below the divider bar. Each bead counts as <strong>1</strong> in its column when moved up toward the bar.
+        </li>
+        <li>
+          <strong>Columns:</strong> Read from right to left as Ones (1), Tens (10), Hundreds (100), and Thousands (1,000).
+        </li>
+        <li>
+          <strong>Levels:</strong> Choose higher tiers in <em>Level Selection</em> for more rods and larger horological targets.
+        </li>
+      </ul>
+      <div class="modal-actions">
+        <button class="brass-btn compact" data-close="instructions-modal" type="button">Return</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEVEL SELECTION MODAL -->
+  <div id="levels-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+    <div class="modal-panel wide">
+      <button class="modal-close" data-close="levels-modal" aria-label="Close Level Selection" type="button">✕</button>
+      <h2 id="levels-title" class="modal-title">Level Selection</h2>
+      <div class="modal-divider"></div>
+      <div id="level-grid" class="level-grid"></div>
+      <div class="modal-actions">
+        <button class="brass-btn compact" data-close="levels-modal" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
