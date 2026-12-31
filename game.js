@@ -3,7 +3,7 @@
     { id: 0, name: "I. Apprentice", rods: 2, maxTarget: 29, timeLimit: 90, description: "Guided beginner · 2 rods · 90s" },
     { id: 1, name: "II. Timekeeper", rods: 3, maxTarget: 999, timeLimit: 75, description: "Multi-column challenge · 3 rods · 75s" },
     { id: 2, name: "III. Horologist", rods: 4, maxTarget: 9999, timeLimit: 90, description: "Advanced calculations · 4 rods · 90s" },
-    { id: 3, name: "IV. Chronometer", rods: 4, maxTarget: 9999, timeLimit: 150, description: "Four brass rods · 0–9,999 · 150s" }
+    { id: 3, name: "IV. Chronometer", rods: 4, maxTarget: 9999, timeLimit: 75, description: "Rising-water challenge · 4 rods · 75s" }
   ];
 
   const LEVEL1_PUZZLES = [
@@ -38,6 +38,17 @@
   ];
 
   let level3Index = 0;
+
+  const LEVEL4_PUZZLES = [
+    { target: 2986, tip: "Rising-Water Challenge: Water rises quickly! Balance 2,986 before time runs out." },
+    { target: 4795, tip: "Rising-Water Challenge: Set the lower beads early while they are clear — target 4,795." },
+    { target: 5879, tip: "Rising-Water Challenge: Match all 4 rods to 5,879 before the tide peaks." },
+    { target: 7648, tip: "Rising-Water Challenge: Stay calm under the rising tide and balance 7,648." },
+    { target: 8957, tip: "Rising-Water Challenge: High precision required across all 4 rods for 8,957." },
+    { target: 9486, tip: "Final Chronometer Trial: Beat the rising water to lock in 9,486!" }
+  ];
+
+  let level4Index = 0;
 
   const PLACE_LABELS = ["ONES (1)", "TENS (10)", "HUNDREDS (100)", "THOUSANDS"];
 
@@ -78,16 +89,19 @@
 
   function updateWaterLevel() {
     if (!risingWater) return;
+    const isLevel4 = selectedLevel.id === 3;
+    risingWater.classList.toggle("level-4-water", isLevel4);
     const elapsed = Math.max(0, selectedLevel.timeLimit - timeRemaining);
     const totalSteps = Math.max(1, Math.floor(selectedLevel.timeLimit / 10));
     const currentStep = Math.floor(elapsed / 10);
-    const maxWaterHeight = 42;
+    const maxWaterHeight = isLevel4 ? 54 : 42;
     const pct = Math.min(maxWaterHeight, (currentStep / totalSteps) * maxWaterHeight);
     risingWater.style.height = `${pct}%`;
   }
 
   function resetWaterLevel() {
     if (risingWater) {
+      risingWater.classList.toggle("level-4-water", selectedLevel.id === 3);
       risingWater.style.height = "0%";
     }
   }
@@ -185,6 +199,14 @@
       const puzzle = LEVEL3_PUZZLES[level3Index % LEVEL3_PUZZLES.length];
       targetValue = puzzle.target;
       level3Index++;
+      if (beginnerTip) {
+        beginnerTip.textContent = puzzle.tip;
+        beginnerTip.classList.remove("hidden");
+      }
+    } else if (selectedLevel.id === 3) {
+      const puzzle = LEVEL4_PUZZLES[level4Index % LEVEL4_PUZZLES.length];
+      targetValue = puzzle.target;
+      level4Index++;
       if (beginnerTip) {
         beginnerTip.textContent = puzzle.tip;
         beginnerTip.classList.remove("hidden");

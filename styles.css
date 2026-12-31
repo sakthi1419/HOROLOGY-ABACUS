@@ -427,6 +427,20 @@ body {
   overflow: visible;
 }
 
+.rising-water.level-4-water {
+  z-index: 3;
+}
+
+.rising-water.level-4-water .water-body {
+  background: linear-gradient(
+    180deg,
+    rgba(40, 128, 204, 0.42) 0%,
+    rgba(18, 76, 142, 0.54) 48%,
+    rgba(8, 36, 78, 0.68) 100%
+  );
+  backdrop-filter: blur(1px);
+}
+
 .water-body {
   position: absolute;
   inset: 0;
