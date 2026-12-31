@@ -1,10 +1,21 @@
 (() => {
   const LEVELS = [
-    { id: 0, name: "I. Apprentice", rods: 2, maxTarget: 59, timeLimit: 60, description: "Two brass rods · 0–59 · 60s" },
+    { id: 0, name: "I. Apprentice", rods: 2, maxTarget: 29, timeLimit: 90, description: "Guided beginner · 2 rods · 90s" },
     { id: 1, name: "II. Timekeeper", rods: 3, maxTarget: 399, timeLimit: 90, description: "Three brass rods · 0–399 · 90s" },
     { id: 2, name: "III. Horologist", rods: 4, maxTarget: 1999, timeLimit: 120, description: "Four brass rods · 0–1,999 · 120s" },
     { id: 3, name: "IV. Chronometer", rods: 4, maxTarget: 9999, timeLimit: 150, description: "Four brass rods · 0–9,999 · 150s" }
   ];
+
+  const LEVEL1_PUZZLES = [
+    { target: 3, tip: "Tip: Slide 3 lower (Earth) beads UP on the ONES (1) rod." },
+    { target: 5, tip: "Tip: Slide the upper (Heaven) bead DOWN on the ONES (1) rod for 5." },
+    { target: 7, tip: "Tip: On ONES (1), combine the upper bead (5) with 2 lower beads (2)." },
+    { target: 12, tip: "Tip: Move 1 lower bead on TENS (10) and 2 lower beads on ONES (1)." },
+    { target: 15, tip: "Tip: Set TENS (10) to 1 and pull the upper bead (5) down on ONES (1)." },
+    { target: 24, tip: "Tip: Set TENS (10) to 2 and slide all 4 lower beads UP on ONES (1)." }
+  ];
+
+  let level1Index = 0;
 
   const PLACE_LABELS = ["ONES (1)", "TENS (10)", "HUNDREDS (100)", "THOUSANDS"];
 
@@ -38,6 +49,7 @@
   const hudTimerWrap = timerDisplay.closest(".hud-timer");
   const gameoverTarget = document.getElementById("gameover-target");
   const risingWater = document.getElementById("rising-water");
+  const beginnerTip = document.getElementById("beginner-tip");
   const abacusFrame = document.getElementById("abacus-frame");
   const statusMessage = document.getElementById("status-message");
   const levelGrid = document.getElementById("level-grid");
@@ -131,8 +143,21 @@
     isGameOver = false;
     closeModal("pause-modal");
     closeModal("gameover-modal");
-    const min = selectedLevel.id === 0 ? 1 : Math.pow(10, selectedLevel.rods - 2);
-    targetValue = Math.floor(Math.random() * (selectedLevel.maxTarget - min + 1)) + min;
+    if (selectedLevel.id === 0) {
+      const puzzle = LEVEL1_PUZZLES[level1Index % LEVEL1_PUZZLES.length];
+      targetValue = puzzle.target;
+      level1Index++;
+      if (beginnerTip) {
+        beginnerTip.textContent = puzzle.tip;
+        beginnerTip.classList.remove("hidden");
+      }
+    } else {
+      const min = Math.pow(10, selectedLevel.rods - 2);
+      targetValue = Math.floor(Math.random() * (selectedLevel.maxTarget - min + 1)) + min;
+      if (beginnerTip) {
+        beginnerTip.classList.add("hidden");
+      }
+    }
     rodStates = Array.from({ length: selectedLevel.rods }, () => ({ heaven: false, earth: 0 }));
     timeRemaining = selectedLevel.timeLimit;
     updateTimerUI();
@@ -307,7 +332,10 @@
 
     if (total === targetValue) {
       stopTimer();
-      statusMessage.textContent = "✦ Exact alignment achieved! Masterful horology.";
+      statusMessage.textContent =
+        selectedLevel.id === 0
+          ? "✦ Puzzle Complete! Well done, Apprentice. Ready for the next one?"
+          : "✦ Exact alignment achieved! Masterful horology.";
       statusMessage.classList.add("success");
       btnNextChallenge.classList.remove("hidden");
     } else {

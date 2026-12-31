@@ -565,6 +565,21 @@ body {
   color: #1a1106;
 }
 
+.beginner-tip {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+  margin-top: 12px;
+  padding: 8px 20px;
+  text-align: center;
+  font-size: 1.12rem;
+  color: var(--gold-bright);
+  background: rgba(34, 23, 12, 0.88);
+  border: 1px solid rgba(226, 190, 107, 0.55);
+  border-radius: 5px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
 .abacus-board-wrap {
   display: flex;
   align-items: center;
