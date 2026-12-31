@@ -394,8 +394,10 @@
   function newChallenge() {
     isPaused = false;
     isGameOver = false;
+    document.body.classList.remove("game-paused");
     closeModal("pause-modal");
     closeModal("gameover-modal");
+    closeModal("victory-modal");
     if (selectedLevel.id === 0) {
       const puzzle = LEVEL1_PUZZLES[level1Index % LEVEL1_PUZZLES.length];
       targetValue = puzzle.target;
@@ -719,13 +721,21 @@
     openModal("instructions-modal");
   });
 
-  btnBackMenu.addEventListener("click", () => {
+  function returnToMainMenu() {
     stopTimer();
     isPaused = false;
+    isGameOver = false;
+    document.body.classList.remove("game-paused");
+    if (mechanicalHazards) {
+      mechanicalHazards.classList.remove("active");
+    }
     closeModal("pause-modal");
     closeModal("gameover-modal");
+    closeModal("victory-modal");
     showScreen(mainMenu);
-  });
+  }
+
+  btnBackMenu.addEventListener("click", returnToMainMenu);
 
   if (btnSound) {
     btnSound.addEventListener("click", () => {
@@ -764,26 +774,14 @@
     });
   }
 
-  btnPauseMenu.addEventListener("click", () => {
-    stopTimer();
-    isPaused = false;
-    document.body.classList.remove("game-paused");
-    closeModal("pause-modal");
-    showScreen(mainMenu);
-  });
+  btnPauseMenu.addEventListener("click", returnToMainMenu);
 
   btnRetry.addEventListener("click", () => {
     playClick();
-    document.body.classList.remove("game-paused");
     newChallenge();
   });
 
-  btnGameoverMenu.addEventListener("click", () => {
-    stopTimer();
-    isGameOver = false;
-    closeModal("gameover-modal");
-    showScreen(mainMenu);
-  });
+  btnGameoverMenu.addEventListener("click", returnToMainMenu);
 
   if (btnVictoryNext) {
     btnVictoryNext.addEventListener("click", () => {
@@ -803,9 +801,7 @@
   if (btnVictoryMenu) {
     btnVictoryMenu.addEventListener("click", () => {
       playClick();
-      stopTimer();
-      closeModal("victory-modal");
-      showScreen(mainMenu);
+      returnToMainMenu();
     });
   }
 
@@ -829,6 +825,10 @@
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      if (document.getElementById("pause-modal").classList.contains("open")) {
+        btnResume.click();
+        return;
+      }
       document.querySelectorAll(".modal-overlay.open").forEach((m) => m.classList.remove("open"));
       return;
     }
