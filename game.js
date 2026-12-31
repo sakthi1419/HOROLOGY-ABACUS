@@ -561,11 +561,15 @@
     });
   }
 
+  let selectedRodIndex = 0; // 0 = ONES (rightmost)
+
   function renderAbacus() {
     abacusFrame.innerHTML = "";
+    if (selectedRodIndex >= selectedLevel.rods) selectedRodIndex = 0;
     for (let i = selectedLevel.rods - 1; i >= 0; i--) {
       const col = document.createElement("div");
-      col.className = "rod-column";
+      col.className = "rod-column" + (i === selectedRodIndex ? " kbd-selected" : "");
+      col.dataset.rodIndex = String(i);
 
       const heavenZone = document.createElement("div");
       heavenZone.className = "heaven-zone";
@@ -826,6 +830,68 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       document.querySelectorAll(".modal-overlay.open").forEach((m) => m.classList.remove("open"));
+      return;
+    }
+
+    const inGame = gameScreen.classList.contains("active");
+    if (!inGame) return;
+
+    const modalOpen = Boolean(document.querySelector(".modal-overlay.open"));
+    const key = e.key.toLowerCase();
+
+    if (key === "p" && !isGameOver) {
+      e.preventDefault();
+      if (isPaused) {
+        btnResume.click();
+      } else {
+        btnPause.click();
+      }
+      return;
+    }
+
+    if (key === "m" && btnSound) {
+      e.preventDefault();
+      btnSound.click();
+      return;
+    }
+
+    if (modalOpen || isPaused || isGameOver) return;
+
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      selectedRodIndex = Math.min(selectedLevel.rods - 1, selectedRodIndex + 1);
+      renderAbacus();
+      updateTotal();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      selectedRodIndex = Math.max(0, selectedRodIndex - 1);
+      renderAbacus();
+      updateTotal();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (rodStates[selectedRodIndex].earth < 4) {
+        rodStates[selectedRodIndex].earth += 1;
+        playBeadTick();
+        renderAbacus();
+        updateTotal();
+      }
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (rodStates[selectedRodIndex].earth > 0) {
+        rodStates[selectedRodIndex].earth -= 1;
+        playBeadTick();
+        renderAbacus();
+        updateTotal();
+      }
+    } else if (e.key === " " || e.key === "5" || key === "h") {
+      e.preventDefault();
+      rodStates[selectedRodIndex].heaven = !rodStates[selectedRodIndex].heaven;
+      playBeadTick();
+      renderAbacus();
+      updateTotal();
+    } else if (key === "r") {
+      e.preventDefault();
+      btnResetBeads.click();
     }
   });
 

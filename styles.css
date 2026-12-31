@@ -790,6 +790,23 @@ body.game-paused .dust-motes span {
   flex-direction: column;
   align-items: center;
   width: 82px;
+  border-radius: 6px;
+  padding: 4px 0;
+  transition: box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.rod-column.kbd-selected {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 6px;
+  background: rgba(247, 223, 153, 0.06);
+  box-shadow: 0 0 18px rgba(247, 223, 153, 0.22);
+}
+
+.hud-btn:focus-visible,
+.level-card:focus-visible,
+.modal-close:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
 }
 
 /* Metallic vertical rail */
