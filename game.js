@@ -1,7 +1,7 @@
 (() => {
   const LEVELS = [
     { id: 0, name: "I. Apprentice", rods: 2, maxTarget: 29, timeLimit: 90, description: "Guided beginner · 2 rods · 90s" },
-    { id: 1, name: "II. Timekeeper", rods: 3, maxTarget: 399, timeLimit: 90, description: "Three brass rods · 0–399 · 90s" },
+    { id: 1, name: "II. Timekeeper", rods: 3, maxTarget: 999, timeLimit: 75, description: "Multi-column challenge · 3 rods · 75s" },
     { id: 2, name: "III. Horologist", rods: 4, maxTarget: 1999, timeLimit: 120, description: "Four brass rods · 0–1,999 · 120s" },
     { id: 3, name: "IV. Chronometer", rods: 4, maxTarget: 9999, timeLimit: 150, description: "Four brass rods · 0–9,999 · 150s" }
   ];
@@ -16,6 +16,17 @@
   ];
 
   let level1Index = 0;
+
+  const LEVEL2_PUZZLES = [
+    { target: 125, tip: "Timekeeper Challenge: Balance all 3 columns (HUNDREDS, TENS, ONES) to reach 125." },
+    { target: 248, tip: "Timekeeper Challenge: Match every rod accurately to form 248." },
+    { target: 369, tip: "Timekeeper Challenge: Combine upper (5) and lower (1) beads across all 3 rods for 369." },
+    { target: 514, tip: "Timekeeper Challenge: Use the Heaven bead on HUNDREDS (5) and balance TENS & ONES for 514." },
+    { target: 738, tip: "Timekeeper Challenge: All 3 rods must align accurately to complete 738." },
+    { target: 852, tip: "Master Timekeeper: Balance HUNDREDS (8), TENS (5), and ONES (2) before time runs out." }
+  ];
+
+  let level2Index = 0;
 
   const PLACE_LABELS = ["ONES (1)", "TENS (10)", "HUNDREDS (100)", "THOUSANDS"];
 
@@ -147,6 +158,14 @@
       const puzzle = LEVEL1_PUZZLES[level1Index % LEVEL1_PUZZLES.length];
       targetValue = puzzle.target;
       level1Index++;
+      if (beginnerTip) {
+        beginnerTip.textContent = puzzle.tip;
+        beginnerTip.classList.remove("hidden");
+      }
+    } else if (selectedLevel.id === 1) {
+      const puzzle = LEVEL2_PUZZLES[level2Index % LEVEL2_PUZZLES.length];
+      targetValue = puzzle.target;
+      level2Index++;
       if (beginnerTip) {
         beginnerTip.textContent = puzzle.tip;
         beginnerTip.classList.remove("hidden");
@@ -330,12 +349,16 @@
 
     currentValueEl.textContent = total.toLocaleString();
 
-    if (total === targetValue) {
+    const allColumnsBalanced = correctColumns === rodStates.length;
+
+    if (allColumnsBalanced && total === targetValue) {
       stopTimer();
       statusMessage.textContent =
         selectedLevel.id === 0
           ? "✦ Puzzle Complete! Well done, Apprentice. Ready for the next one?"
-          : "✦ Exact alignment achieved! Masterful horology.";
+          : selectedLevel.id === 1
+            ? "✦ All 3 columns balanced! Excellent work, Timekeeper."
+            : "✦ Exact alignment achieved! Masterful horology.";
       statusMessage.classList.add("success");
       btnNextChallenge.classList.remove("hidden");
     } else {
