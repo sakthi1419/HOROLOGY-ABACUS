@@ -76,6 +76,97 @@
     updateTotal();
   }
 
+  const HEAVEN_TRAVEL = 52;
+  const EARTH_TRAVEL = 44;
+
+  function attachHeavenDrag(bead, colIndex) {
+    bead.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      bead.setPointerCapture(e.pointerId);
+      const startY = e.clientY;
+      const baseOffset = rodStates[colIndex].heaven ? HEAVEN_TRAVEL : 0;
+      let moved = false;
+
+      bead.classList.add("dragging");
+
+      const onMove = (ev) => {
+        const dy = ev.clientY - startY;
+        if (Math.abs(dy) > 4) moved = true;
+        const clamped = Math.max(0, Math.min(HEAVEN_TRAVEL, baseOffset + dy));
+        bead.style.transform = `translateY(${clamped}px)`;
+      };
+
+      const onUp = (ev) => {
+        bead.releasePointerCapture(ev.pointerId);
+        bead.removeEventListener("pointermove", onMove);
+        bead.removeEventListener("pointerup", onUp);
+        bead.removeEventListener("pointercancel", onUp);
+        bead.classList.remove("dragging");
+        bead.style.transform = "";
+
+        if (!moved) {
+          rodStates[colIndex].heaven = !rodStates[colIndex].heaven;
+        } else {
+          const finalOffset = Math.max(0, Math.min(HEAVEN_TRAVEL, baseOffset + (ev.clientY - startY)));
+          rodStates[colIndex].heaven = finalOffset >= HEAVEN_TRAVEL / 2;
+        }
+        bead.classList.toggle("active-heaven", rodStates[colIndex].heaven);
+        updateTotal();
+      };
+
+      bead.addEventListener("pointermove", onMove);
+      bead.addEventListener("pointerup", onUp);
+      bead.addEventListener("pointercancel", onUp);
+    });
+  }
+
+  function attachEarthDrag(bead, colIndex, beadIndex) {
+    bead.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      bead.setPointerCapture(e.pointerId);
+      const startY = e.clientY;
+      const isActive = beadIndex < rodStates[colIndex].earth;
+      const baseOffset = isActive ? -EARTH_TRAVEL : 0;
+      let moved = false;
+
+      bead.classList.add("dragging");
+
+      const onMove = (ev) => {
+        const dy = ev.clientY - startY;
+        if (Math.abs(dy) > 4) moved = true;
+        const clamped = Math.max(-EARTH_TRAVEL, Math.min(0, baseOffset + dy));
+        bead.style.transform = `translateY(${clamped}px)`;
+      };
+
+      const onUp = (ev) => {
+        bead.releasePointerCapture(ev.pointerId);
+        bead.removeEventListener("pointermove", onMove);
+        bead.removeEventListener("pointerup", onUp);
+        bead.removeEventListener("pointercancel", onUp);
+        bead.classList.remove("dragging");
+        bead.style.transform = "";
+
+        if (!moved) {
+          rodStates[colIndex].earth = rodStates[colIndex].earth === beadIndex + 1 ? beadIndex : beadIndex + 1;
+        } else {
+          const finalOffset = Math.max(-EARTH_TRAVEL, Math.min(0, baseOffset + (ev.clientY - startY)));
+          const shouldBeActive = finalOffset <= -EARTH_TRAVEL / 2;
+          if (shouldBeActive) {
+            rodStates[colIndex].earth = Math.max(rodStates[colIndex].earth, beadIndex + 1);
+          } else {
+            rodStates[colIndex].earth = Math.min(rodStates[colIndex].earth, beadIndex);
+          }
+        }
+        renderAbacus();
+        updateTotal();
+      };
+
+      bead.addEventListener("pointermove", onMove);
+      bead.addEventListener("pointerup", onUp);
+      bead.addEventListener("pointercancel", onUp);
+    });
+  }
+
   function renderAbacus() {
     abacusFrame.innerHTML = "";
     for (let i = selectedLevel.rods - 1; i >= 0; i--) {
@@ -86,12 +177,8 @@
       heavenZone.className = "heaven-zone";
       const heavenBead = document.createElement("div");
       heavenBead.className = "bead" + (rodStates[i].heaven ? " active-heaven" : "");
-      heavenBead.title = "Toggle 5";
-      heavenBead.addEventListener("click", () => {
-        rodStates[i].heaven = !rodStates[i].heaven;
-        heavenBead.classList.toggle("active-heaven", rodStates[i].heaven);
-        updateTotal();
-      });
+      heavenBead.title = "Drag or click to toggle 5";
+      attachHeavenDrag(heavenBead, i);
       heavenZone.appendChild(heavenBead);
 
       const earthZone = document.createElement("div");
@@ -100,12 +187,8 @@
         const bead = document.createElement("div");
         const isActive = b < rodStates[i].earth;
         bead.className = "bead" + (isActive ? " active-earth" : "");
-        bead.title = `Set earth beads to ${b + 1}`;
-        bead.addEventListener("click", () => {
-          rodStates[i].earth = rodStates[i].earth === b + 1 ? b : b + 1;
-          renderAbacus();
-          updateTotal();
-        });
+        bead.title = `Drag or click to set earth beads (${b + 1})`;
+        attachEarthDrag(bead, i, b);
         earthZone.appendChild(bead);
       }
 
