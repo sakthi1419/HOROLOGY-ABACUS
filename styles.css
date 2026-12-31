@@ -126,6 +126,44 @@ body {
   to { transform: translate(-50%, -50%) rotate(360deg); }
 }
 
+.clock-hands {
+  position: absolute;
+  width: min(860px, 88vw);
+  height: min(860px, 88vw);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0.22;
+}
+
+.clock-hands .hand {
+  transform-origin: 300px 300px;
+  stroke-linecap: round;
+}
+
+.clock-hands .hand-hour {
+  stroke: #d6aa4e;
+  stroke-width: 5;
+  animation: spinSlow 43200s linear infinite;
+}
+
+.clock-hands .hand-minute {
+  stroke: #e8c36a;
+  stroke-width: 3.5;
+  animation: spinSlow 3600s linear infinite;
+}
+
+.clock-hands .hand-second {
+  stroke: #f7df99;
+  stroke-width: 1.8;
+  animation: spinSlow 60s linear infinite;
+}
+
+.clock-hands .hand-cap {
+  fill: #e8c36a;
+}
+
 .vignette {
   position: absolute;
   inset: 0;
