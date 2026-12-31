@@ -823,6 +823,13 @@
     });
   });
 
+  function updateSelectedRodUI() {
+    abacusFrame.querySelectorAll(".rod-column").forEach((col) => {
+      const idx = Number(col.dataset.rodIndex);
+      col.classList.toggle("kbd-selected", idx === selectedRodIndex);
+    });
+  }
+
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (document.getElementById("pause-modal").classList.contains("open")) {
@@ -860,13 +867,11 @@
     if (e.key === "ArrowLeft") {
       e.preventDefault();
       selectedRodIndex = Math.min(selectedLevel.rods - 1, selectedRodIndex + 1);
-      renderAbacus();
-      updateTotal();
+      updateSelectedRodUI();
     } else if (e.key === "ArrowRight") {
       e.preventDefault();
       selectedRodIndex = Math.max(0, selectedRodIndex - 1);
-      renderAbacus();
-      updateTotal();
+      updateSelectedRodUI();
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       if (rodStates[selectedRodIndex].earth < 4) {

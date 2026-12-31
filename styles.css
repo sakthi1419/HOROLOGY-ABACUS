@@ -174,6 +174,7 @@ body {
   position: absolute;
   color: rgba(214, 168, 72, 0.19);
   filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.5));
+  will-change: transform;
 }
 
 .gear-left {
@@ -499,6 +500,7 @@ body {
   height: 26px;
   background-repeat: repeat-x;
   background-size: 50% 100%;
+  will-change: transform;
 }
 
 .wave-back {
@@ -1049,6 +1051,7 @@ body.game-paused .dust-motes span {
   position: absolute;
   color: rgba(235, 186, 78, 0.34);
   filter: drop-shadow(0 0 12px rgba(0, 0, 0, 0.65));
+  will-change: transform;
 }
 
 .hg-left {
