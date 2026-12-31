@@ -182,6 +182,7 @@
     }
   }
   const gameoverTarget = document.getElementById("gameover-target");
+  const gameoverScore = document.getElementById("gameover-score");
   const risingWater = document.getElementById("rising-water");
   const mechanicalHazards = document.getElementById("mechanical-hazards");
   const beginnerTip = document.getElementById("beginner-tip");
@@ -285,6 +286,9 @@
         isGameOver = true;
         playGameOver();
         gameoverTarget.textContent = targetValue.toLocaleString();
+        if (gameoverScore) {
+          gameoverScore.textContent = score.toLocaleString();
+        }
         openModal("gameover-modal");
       }
     }, 1000);
@@ -675,6 +679,8 @@
   });
 
   btnRetry.addEventListener("click", () => {
+    playClick();
+    document.body.classList.remove("game-paused");
     newChallenge();
   });
 
