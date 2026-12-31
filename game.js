@@ -97,6 +97,7 @@
   const btnResetBeads = document.getElementById("btn-reset-beads");
   const btnNextChallenge = document.getElementById("btn-next-challenge");
   const btnPause = document.getElementById("btn-pause");
+  const btnSound = document.getElementById("btn-sound");
   const btnResume = document.getElementById("btn-resume");
   const btnPauseMenu = document.getElementById("btn-pause-menu");
   const btnRetry = document.getElementById("btn-retry");
@@ -110,6 +111,61 @@
   const scoreDisplay = document.getElementById("score-display");
   const hudScoreWrap = scoreDisplay ? scoreDisplay.closest(".hud-score") : null;
   const hudTimerWrap = timerDisplay.closest(".hud-timer");
+
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function playTone(freq, duration, type = "triangle", volume = 0.08) {
+    if (!soundEnabled) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  }
+
+  function playClick() {
+    playTone(520, 0.055, "triangle", 0.06);
+  }
+
+  function playBeadTick() {
+    playTone(280, 0.065, "square", 0.045);
+  }
+
+  function playSlip() {
+    playTone(170, 0.14, "sawtooth", 0.06);
+  }
+
+  function playWin() {
+    if (!soundEnabled) return;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+      setTimeout(() => playTone(f, 0.28, "triangle", 0.08), idx * 95);
+    });
+  }
+
+  function playGameOver() {
+    if (!soundEnabled) return;
+    [220, 174.61].forEach((f, idx) => {
+      setTimeout(() => playTone(f, 0.35, "sawtooth", 0.07), idx * 180);
+    });
+  }
 
   function addScore(points) {
     if (points <= 0) return;
@@ -206,6 +262,7 @@
       abacusFrame.classList.remove("mainspring-slip");
       void abacusFrame.offsetWidth;
       abacusFrame.classList.add("mainspring-slip");
+      playSlip();
 
       renderAbacus();
       updateTotal();
@@ -225,6 +282,7 @@
       if (timeRemaining === 0) {
         stopTimer();
         isGameOver = true;
+        playGameOver();
         gameoverTarget.textContent = targetValue.toLocaleString();
         openModal("gameover-modal");
       }
@@ -377,6 +435,7 @@
           rodStates[colIndex].heaven = finalOffset >= HEAVEN_TRAVEL / 2;
         }
         bead.classList.toggle("active-heaven", rodStates[colIndex].heaven);
+        playBeadTick();
         updateTotal();
       };
 
@@ -424,6 +483,7 @@
           }
         }
         renderAbacus();
+        playBeadTick();
         updateTotal();
       };
 
@@ -516,6 +576,7 @@
       let bonusNote = "";
       if (!levelCompletionAwarded) {
         levelCompletionAwarded = true;
+        playWin();
         const speedBonus = timeRemaining * 5;
         const completionPoints = 150 + speedBonus;
         addScore(completionPoints);
@@ -567,14 +628,25 @@
     showScreen(mainMenu);
   });
 
+  if (btnSound) {
+    btnSound.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      btnSound.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
+      btnSound.setAttribute("aria-pressed", String(soundEnabled));
+      if (soundEnabled) playClick();
+    });
+  }
+
   btnPause.addEventListener("click", () => {
     if (isGameOver) return;
+    playClick();
     isPaused = true;
     stopTimer();
     openModal("pause-modal");
   });
 
   btnResume.addEventListener("click", () => {
+    playClick();
     isPaused = false;
     closeModal("pause-modal");
     if (timeRemaining > 0 && !isGameOver) {
