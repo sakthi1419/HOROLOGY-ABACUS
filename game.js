@@ -84,6 +84,9 @@
   let timerInterval = null;
   let isPaused = false;
   let isGameOver = false;
+  let score = 0;
+  let scoredColumns = [];
+  let levelCompletionAwarded = false;
 
   const mainMenu = document.getElementById("main-menu");
   const gameScreen = document.getElementById("game-screen");
@@ -104,7 +107,23 @@
   const targetValueEl = document.getElementById("target-value");
   const currentValueEl = document.getElementById("current-value");
   const timerDisplay = document.getElementById("timer-display");
+  const scoreDisplay = document.getElementById("score-display");
+  const hudScoreWrap = scoreDisplay ? scoreDisplay.closest(".hud-score") : null;
   const hudTimerWrap = timerDisplay.closest(".hud-timer");
+
+  function addScore(points) {
+    if (points <= 0) return;
+    score += points;
+    if (scoreDisplay) {
+      scoreDisplay.textContent = score.toLocaleString();
+    }
+    if (hudScoreWrap) {
+      hudScoreWrap.classList.remove("pop");
+      void hudScoreWrap.offsetWidth;
+      hudScoreWrap.classList.add("pop");
+      setTimeout(() => hudScoreWrap.classList.remove("pop"), 450);
+    }
+  }
   const gameoverTarget = document.getElementById("gameover-target");
   const risingWater = document.getElementById("rising-water");
   const mechanicalHazards = document.getElementById("mechanical-hazards");
@@ -307,6 +326,8 @@
       }
     }
     rodStates = Array.from({ length: selectedLevel.rods }, () => ({ heaven: false, earth: 0 }));
+    scoredColumns = Array.from({ length: selectedLevel.rods }, () => false);
+    levelCompletionAwarded = false;
     timeRemaining = selectedLevel.timeLimit;
     updateTimerUI();
     resetWaterLevel();
@@ -467,6 +488,10 @@
       total += colDigit * place;
       if (isCorrect) {
         correctColumns++;
+        if (!scoredColumns[i]) {
+          scoredColumns[i] = true;
+          addScore(25);
+        }
       } else {
         incorrectLabels.unshift((PLACE_LABELS[i] || `10^${i}`).split(" ")[0]);
       }
@@ -488,9 +513,17 @@
 
     if (allColumnsBalanced && total === targetValue) {
       stopTimer();
+      let bonusNote = "";
+      if (!levelCompletionAwarded) {
+        levelCompletionAwarded = true;
+        const speedBonus = timeRemaining * 5;
+        const completionPoints = 150 + speedBonus;
+        addScore(completionPoints);
+        bonusNote = ` (+${completionPoints} pts incl. +${speedBonus} speed bonus)`;
+      }
       statusMessage.textContent =
-        selectedLevel.id === 0
-          ? "✦ Puzzle Complete! Well done, Apprentice. Ready for the next one?"
+        (selectedLevel.id === 0
+          ? "✦ Puzzle Complete! Well done, Apprentice."
           : selectedLevel.id === 1
             ? "✦ All 3 columns balanced! Excellent work, Timekeeper."
             : selectedLevel.id === 2
@@ -499,7 +532,7 @@
                 ? "✦ Grand Master Victory! You conquered the gears and mainspring!"
                 : selectedLevel.id === 5
                   ? "✦ Sovereign Victory! You mastered water, gears, and mainsprings!"
-                  : "✦ Exact alignment achieved! Masterful horology.";
+                  : "✦ Exact alignment achieved! Masterful horology.") + bonusNote;
       statusMessage.classList.add("success");
       btnNextChallenge.classList.remove("hidden");
     } else {
