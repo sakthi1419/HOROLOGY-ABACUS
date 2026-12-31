@@ -473,7 +473,9 @@
             ? "✦ All 3 columns balanced! Excellent work, Timekeeper."
             : selectedLevel.id === 2
               ? "✦ Masterful precision! All 4 columns aligned, Horologist."
-              : "✦ Exact alignment achieved! Masterful horology.";
+              : selectedLevel.id === 4
+                ? "✦ Grand Master Victory! You conquered the gears and mainspring!"
+                : "✦ Exact alignment achieved! Masterful horology.";
       statusMessage.classList.add("success");
       btnNextChallenge.classList.remove("hidden");
     } else {
@@ -520,6 +522,7 @@
     closeModal("pause-modal");
     if (timeRemaining > 0 && !isGameOver) {
       startTimer();
+      startMainspringHazard();
     }
   });
 
