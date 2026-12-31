@@ -640,6 +640,31 @@ body {
   white-space: nowrap;
 }
 
+.col-readout {
+  margin-top: 6px;
+  min-width: 66px;
+  padding: 3px 8px;
+  font-family: "Cinzel", serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.col-readout.correct {
+  color: #b7f5b7;
+  background: rgba(30, 82, 34, 0.68);
+  border-color: rgba(114, 214, 118, 0.75);
+}
+
+.col-readout.incorrect {
+  color: #ffd0b5;
+  background: rgba(96, 36, 20, 0.62);
+  border-color: rgba(224, 116, 78, 0.65);
+}
+
 .game-controls {
   display: flex;
   align-items: center;

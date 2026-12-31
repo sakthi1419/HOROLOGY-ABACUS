@@ -196,19 +196,42 @@
       label.className = "rod-label";
       label.textContent = PLACE_LABELS[i] || `10^${i}`;
 
+      const readout = document.createElement("div");
+      readout.className = "col-readout";
+      readout.id = `col-readout-${i}`;
+
       col.appendChild(heavenZone);
       col.appendChild(earthZone);
       col.appendChild(label);
+      col.appendChild(readout);
       abacusFrame.appendChild(col);
     }
   }
 
   function updateTotal() {
     let total = 0;
+    let correctColumns = 0;
+
     for (let i = 0; i < rodStates.length; i++) {
-      const digit = (rodStates[i].heaven ? 5 : 0) + rodStates[i].earth;
-      total += digit * Math.pow(10, i);
+      const place = Math.pow(10, i);
+      const colDigit = (rodStates[i].heaven ? 5 : 0) + rodStates[i].earth;
+      const targetDigit = Math.floor(targetValue / place) % 10;
+      const isCorrect = colDigit === targetDigit;
+
+      total += colDigit * place;
+      if (isCorrect) correctColumns++;
+
+      const readout = document.getElementById(`col-readout-${i}`);
+      if (readout) {
+        readout.textContent = isCorrect ? `${colDigit} ✓` : `${colDigit} (${targetDigit})`;
+        readout.classList.toggle("correct", isCorrect);
+        readout.classList.toggle("incorrect", !isCorrect);
+        readout.title = isCorrect
+          ? `Column value ${colDigit * place} matches target`
+          : `Column value is ${colDigit * place}; target digit is ${targetDigit}`;
+      }
     }
+
     currentValueEl.textContent = total.toLocaleString();
 
     if (total === targetValue) {
@@ -216,7 +239,7 @@
       statusMessage.classList.add("success");
       btnNextChallenge.classList.remove("hidden");
     } else {
-      statusMessage.textContent = "Slide the golden beads to match the target number.";
+      statusMessage.textContent = `${correctColumns} of ${rodStates.length} columns aligned. Match each column to the target.`;
       statusMessage.classList.remove("success");
       btnNextChallenge.classList.add("hidden");
     }
