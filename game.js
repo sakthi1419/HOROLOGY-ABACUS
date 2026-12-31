@@ -2,7 +2,7 @@
   const LEVELS = [
     { id: 0, name: "I. Apprentice", rods: 2, maxTarget: 29, timeLimit: 90, description: "Guided beginner · 2 rods · 90s" },
     { id: 1, name: "II. Timekeeper", rods: 3, maxTarget: 999, timeLimit: 75, description: "Multi-column challenge · 3 rods · 75s" },
-    { id: 2, name: "III. Horologist", rods: 4, maxTarget: 1999, timeLimit: 120, description: "Four brass rods · 0–1,999 · 120s" },
+    { id: 2, name: "III. Horologist", rods: 4, maxTarget: 9999, timeLimit: 90, description: "Advanced calculations · 4 rods · 90s" },
     { id: 3, name: "IV. Chronometer", rods: 4, maxTarget: 9999, timeLimit: 150, description: "Four brass rods · 0–9,999 · 150s" }
   ];
 
@@ -27,6 +27,17 @@
   ];
 
   let level2Index = 0;
+
+  const LEVEL3_PUZZLES = [
+    { target: 1468, tip: "Horologist Trial: Balance all 4 columns carefully to assemble 1,468." },
+    { target: 2739, tip: "Horologist Trial: Combine Heaven (5) and Earth (1) beads across all 4 rods for 2,739." },
+    { target: 3854, tip: "Horologist Trial: Watch the column badges closely to reach 3,854." },
+    { target: 4627, tip: "Horologist Trial: Precision is key — align THOUSANDS through ONES to 4,627." },
+    { target: 5916, tip: "Horologist Trial: Set THOUSANDS (5) and HUNDREDS (9) before balancing 16." },
+    { target: 6845, tip: "Grand Horologist Trial: Balance every rod to match 6,845 before time runs out." }
+  ];
+
+  let level3Index = 0;
 
   const PLACE_LABELS = ["ONES (1)", "TENS (10)", "HUNDREDS (100)", "THOUSANDS"];
 
@@ -166,6 +177,14 @@
       const puzzle = LEVEL2_PUZZLES[level2Index % LEVEL2_PUZZLES.length];
       targetValue = puzzle.target;
       level2Index++;
+      if (beginnerTip) {
+        beginnerTip.textContent = puzzle.tip;
+        beginnerTip.classList.remove("hidden");
+      }
+    } else if (selectedLevel.id === 2) {
+      const puzzle = LEVEL3_PUZZLES[level3Index % LEVEL3_PUZZLES.length];
+      targetValue = puzzle.target;
+      level3Index++;
       if (beginnerTip) {
         beginnerTip.textContent = puzzle.tip;
         beginnerTip.classList.remove("hidden");
@@ -326,6 +345,7 @@
   function updateTotal() {
     let total = 0;
     let correctColumns = 0;
+    const incorrectLabels = [];
 
     for (let i = 0; i < rodStates.length; i++) {
       const place = Math.pow(10, i);
@@ -334,7 +354,11 @@
       const isCorrect = colDigit === targetDigit;
 
       total += colDigit * place;
-      if (isCorrect) correctColumns++;
+      if (isCorrect) {
+        correctColumns++;
+      } else {
+        incorrectLabels.unshift((PLACE_LABELS[i] || `10^${i}`).split(" ")[0]);
+      }
 
       const readout = document.getElementById(`col-readout-${i}`);
       if (readout) {
@@ -358,11 +382,15 @@
           ? "✦ Puzzle Complete! Well done, Apprentice. Ready for the next one?"
           : selectedLevel.id === 1
             ? "✦ All 3 columns balanced! Excellent work, Timekeeper."
-            : "✦ Exact alignment achieved! Masterful horology.";
+            : selectedLevel.id === 2
+              ? "✦ Masterful precision! All 4 columns aligned, Horologist."
+              : "✦ Exact alignment achieved! Masterful horology.";
       statusMessage.classList.add("success");
       btnNextChallenge.classList.remove("hidden");
     } else {
-      statusMessage.textContent = `${correctColumns} of ${rodStates.length} columns aligned. Match each column to the target.`;
+      const adjustHint =
+        incorrectLabels.length > 0 ? ` · Adjust: ${incorrectLabels.join(", ")}` : "";
+      statusMessage.textContent = `${correctColumns} of ${rodStates.length} columns aligned${adjustHint}`;
       statusMessage.classList.remove("success");
       btnNextChallenge.classList.add("hidden");
     }
