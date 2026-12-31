@@ -78,6 +78,7 @@
   const PLACE_LABELS = ["ONES (1)", "TENS (10)", "HUNDREDS (100)", "THOUSANDS"];
 
   let selectedLevel = LEVELS[0];
+  let unlockedMaxLevel = 0;
   let rodStates = [];
   let targetValue = 0;
   let timeRemaining = 60;
@@ -103,6 +104,11 @@
   const btnPauseMenu = document.getElementById("btn-pause-menu");
   const btnRetry = document.getElementById("btn-retry");
   const btnGameoverMenu = document.getElementById("btn-gameover-menu");
+  const btnVictoryNext = document.getElementById("btn-victory-next");
+  const btnVictoryMenu = document.getElementById("btn-victory-menu");
+  const victoryLevel = document.getElementById("victory-level");
+  const victoryMessage = document.getElementById("victory-message");
+  const victoryScore = document.getElementById("victory-score");
 
   const selectedLevelLabel = document.getElementById("selected-level-label");
   const hudLevelName = document.getElementById("hud-level-name");
@@ -601,6 +607,27 @@
                   : "✦ Exact alignment achieved! Masterful horology.") + bonusNote;
       statusMessage.classList.add("success");
       btnNextChallenge.classList.remove("hidden");
+
+      const isFinalLevel = selectedLevel.id === LEVELS.length - 1;
+      if (!isFinalLevel && selectedLevel.id + 1 > unlockedMaxLevel) {
+        unlockedMaxLevel = selectedLevel.id + 1;
+      }
+
+      if (victoryLevel) {
+        victoryLevel.textContent = `Level ${selectedLevel.id + 1} (${selectedLevel.name})`;
+      }
+      if (victoryMessage) {
+        victoryMessage.innerHTML = isFinalLevel
+          ? `Grand Completion! You mastered every horology trial and conquered <strong>All 6 Levels</strong>!`
+          : `You completed <strong>Level ${selectedLevel.id + 1} (${selectedLevel.name})</strong> with exact precision!${bonusNote}`;
+      }
+      if (victoryScore) {
+        victoryScore.textContent = score.toLocaleString();
+      }
+      if (btnVictoryNext) {
+        btnVictoryNext.classList.toggle("hidden", isFinalLevel);
+      }
+      openModal("victory-modal");
     } else {
       const adjustHint =
         incorrectLabels.length > 0 ? ` · Adjust: ${incorrectLabels.join(", ")}` : "";
@@ -690,6 +717,30 @@
     closeModal("gameover-modal");
     showScreen(mainMenu);
   });
+
+  if (btnVictoryNext) {
+    btnVictoryNext.addEventListener("click", () => {
+      playClick();
+      closeModal("victory-modal");
+      const nextIdx = selectedLevel.id + 1;
+      if (nextIdx < LEVELS.length) {
+        selectedLevel = LEVELS[nextIdx];
+        if (nextIdx > unlockedMaxLevel) unlockedMaxLevel = nextIdx;
+        selectedLevelLabel.textContent = selectedLevel.name;
+        renderLevelCards();
+        newChallenge();
+      }
+    });
+  }
+
+  if (btnVictoryMenu) {
+    btnVictoryMenu.addEventListener("click", () => {
+      playClick();
+      stopTimer();
+      closeModal("victory-modal");
+      showScreen(mainMenu);
+    });
+  }
 
   btnResetBeads.addEventListener("click", () => {
     rodStates = Array.from({ length: selectedLevel.rods }, () => ({ heaven: false, earth: 0 }));

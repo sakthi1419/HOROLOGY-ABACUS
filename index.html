@@ -289,6 +289,33 @@
     </div>
   </div>
 
+  <!-- VICTORY MODAL -->
+  <div id="victory-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="modal-panel victory-panel">
+      <div class="corner-ornament tl"></div>
+      <div class="corner-ornament tr"></div>
+      <div class="corner-ornament bl"></div>
+      <div class="corner-ornament br"></div>
+
+      <div class="victory-emblem" aria-hidden="true">♛</div>
+      <h2 id="victory-title" class="modal-title victory-title">Congratulations!</h2>
+      <div class="modal-divider"></div>
+      <p id="victory-message" class="modal-text">
+        You completed <strong id="victory-level">Level 1</strong> with exact precision!
+      </p>
+
+      <div class="gameover-score-box">
+        <span class="score-label">Final Score</span>
+        <strong id="victory-score" class="score-value">0</strong>
+      </div>
+
+      <div class="modal-actions gap">
+        <button id="btn-victory-next" class="brass-btn compact primary" type="button">Next Level →</button>
+        <button id="btn-victory-menu" class="brass-btn compact" type="button">Main Menu</button>
+      </div>
+    </div>
+  </div>
+
   <script src="game.js"></script>
 </body>
 </html>
